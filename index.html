@@ -131,7 +131,7 @@
 <!-- نافذة إتمام الطلب -->
 <div class="mo" id="checkoutM" hidden><div class="md one" role="dialog" aria-modal="true">
   <button class="ic x" id="cox" data-al="aClose" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <div class="frm">
+  <div class="frm" id="coForm">
     <h2 data-i="checkout" style="margin-bottom:16px"></h2>
     <div id="ordSummary"></div>
     <div class="disc" style="margin-bottom:10px"><input id="coDisc" type="text" autocomplete="off" style="margin-bottom:0"><button type="button" id="coDiscApply" data-i="apply"></button></div>
@@ -145,6 +145,7 @@
     <button class="btn gold" id="coSubmit" style="width:100%" data-i="coSub"></button>
     <p class="mute-sm" data-i="coNote"></p>
   </div>
+  <div class="frm" id="coReview" hidden></div>
 </div></div>
 
 <!-- نوافذ السياسات -->
