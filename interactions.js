@@ -1,4 +1,4 @@
-import {P,byId,fmt,addToCart,openM,WA,FREE,CODES,DISCCODE,discAmt,codeShip,lock,unlock} from './app.js';
+import {P,byId,fmt,addToCart,openM,api,CODES,DISCCODE,discAmt,lock,unlock} from './app.js';
 
 /* MICRO-INTERACTIONS */
 /* ============ JS — Fly-to-cart · Quick View · Countdown bar ============
@@ -118,14 +118,7 @@ function closeQV(noFocus){
   qOpen=false;qvEl.classList.remove('on');
   setTimeout(()=>{qvEl.hidden=true;unlockB();if(!noFocus&&lastF&&lastF.focus)lastF.focus({preventScroll:true})},reduced()?0:300);
 }
-function quickWa(){
-  const p=prod(),L=ix();
-  const v=[p.colors?p.colors[sel.c].n[L]:'',p.sizes?p.sizes[sel.s][L]:''].filter(Boolean).join(' · ');
-  const sub=p.p,disc=discAmt(sub),ship=codeShip(sub),used=(disc>0||ship)?DISCCODE:'',tot=sub-disc;
-  const msg=[t('waTitle')+' — '+t('brand'),`${p.n[L]}${v?` (${v})`:''} × 1 = ${fmt(sub)}`,disc?`${t('disc')}: -${fmt(disc)}`:'',used?`${t('code')}: ${used}`:'',`${t('tot')}: ${fmt(tot)}`,(tot>=FREE||ship)?t('freeShip'):''].filter(Boolean).join('\n');
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
-  // A WhatsApp draft does not confirm an order or consume a promo.
-}
+
 /* أحداث النافذة */
 qvEl.addEventListener('click',e=>{
   if(e.target===qvEl){closeQV();return}
@@ -137,7 +130,7 @@ qvEl.addEventListener('click',e=>{
   if(b.dataset.qc!==undefined){sel.c=+b.dataset.qc;const c=prod().colors[sel.c];if(c&&c.img){idx=0;renderGal()}renderInfo('[data-qc="'+sel.c+'"]');return}
   if(b.dataset.qs!==undefined){sel.s=+b.dataset.qs;renderInfo('[data-qs="'+sel.s+'"]');return}
   if(b.id==='qv-add'){const p=prod(),on=qvMain.querySelector('.qv-sl.on');addToCart(qid,1,p.colors?sel.c:null,p.sizes?sel.s:null);fly(qvMain,on&&on.src);return}
-  if(b.id==='qv-wa'){quickWa();return}
+  if(b.id==='qv-wa'){const p=prod(),i=qid,c=p.colors?sel.c:null,z=p.sizes?sel.s:null;closeQV(true);api.buyNow(i,1,c,z);return}
 });
 /* سحب بالإصبع / الماوس بين الصور */
 qvMain.addEventListener('pointerdown',e=>{sx0=e.clientX});
