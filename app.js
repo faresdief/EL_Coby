@@ -215,7 +215,7 @@ function fillCheckout(src){
   $('#coErr').hidden=true;
   api.prefill&&api.prefill();
 }
-function openCheckout(src){fillCheckout(src);openModal('#checkoutM')}
+function openCheckout(src){fillCheckout(src);$('#coReview').hidden=true;$('#coForm').hidden=false;openModal('#checkoutM')}
 $('#cox').onclick=()=>closeModal('#checkoutM');
 $('#checkoutM').addEventListener('click',e=>{if(e.target.id=='checkoutM')closeModal('#checkoutM')});
 $('#infoM').addEventListener('click',e=>{if(e.target.id=='infoM')closeModal('#infoM')});
@@ -225,10 +225,17 @@ $('#coSubmit').onclick=()=>{
   const lines=linesFor(CO_SRC),{sub,disc,tot,by}=totals(lines,true);
   const used=(by=='code'||codeShip(sub))?DISCCODE:'';
   const msg=[T('wam')+' — '+T('brand'),name,phone,gov,addr,'—',...lines.map(l=>{const v=vtext(l);return`${l.p.n[L]}${v?` (${v})`:''} × ${l.q} = ${fmt(l.p.p*l.q)}`}),disc?`${T('discount')}${by=='set'?' ('+T('setDisc')+')':''}: -${fmt(disc)}`:'',used?`${T('codeLine')}: ${used}`:'',`${T('tot')}: ${fmt(tot)}`,(tot>=FREE||codeShip(sub))?T('shipFreeMsg'):''].filter(Boolean).join('\n');
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
-  api.onOrder&&api.onOrder(lines,name,phone);
-  closeModal('#checkoutM');
-  // Opening a draft is not confirmation. Keep the cart and promo intact.
+  /* شاشة مراجعة قبل الإرسال: المنتجات وأسعارها والتوتال وبيانات التواصل */
+  $('#coReview').innerHTML=`<h2 style="margin-bottom:10px">${T('coRvT')}</h2><p class="mute-sm">${T('coRvH')}</p><h3 style="margin:16px 0 6px;font-size:1rem">${T('coItems')}</h3><div class="ord">${lines.map(l=>{const v=vtext(l);return`<div><span>${esc(l.p.n[L])}${v?` (${esc(v)})`:''} × ${l.q}</span><span>${fmt(l.p.p*l.q)}</span></div>`}).join('')}${disc?`<div><span>${T('discount')}${by=='set'?' ('+T('setDisc')+')':''}</span><span>-${fmt(disc)}</span></div>`:''}${codeShip(sub)?`<div><span>${T('shipFreeRow')} (${esc(DISCCODE)})</span><span>✓</span></div>`:''}<div style="font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>${T('tot')}</span><span>${fmt(tot)}</span></div></div><h3 style="margin:16px 0 6px;font-size:1rem">${T('coContact')} / ${T('coAddr')}</h3><div class="ord"><div><span>${T('coName')}</span><span>${esc(name)}</span></div><div><span>${T('coContact')}</span><span dir="ltr">${esc(phone)}</span></div><div><span>${T('coGov')}</span><span>${esc(gov)}</span></div><div><span>${T('coAddr')}</span><span>${esc(addr)}</span></div></div><button class="btn gold" id="coYes" style="width:100%;margin-top:16px">${T('coYes')}</button><button class="btn" id="coNo" style="width:100%;margin-top:8px">${T('coNo')}</button>`;
+  $('#coForm').hidden=true;$('#coReview').hidden=false;
+  $('#coNo').onclick=()=>{$('#coReview').hidden=true;$('#coForm').hidden=false};
+  $('#coYes').onclick=()=>{
+    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
+    api.onOrder&&api.onOrder(lines,name,phone);
+    $('#coReview').hidden=true;$('#coForm').hidden=false;
+    closeModal('#checkoutM');
+    // Opening a draft is not confirmation. Keep the cart and promo intact.
+  };
 };
 
 /* ---------- تنقّل الأقسام: سكرول ناعم + Class انيميشن بيتحط على القسم أول ما الزرار يتضغط ---------- */
