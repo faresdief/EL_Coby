@@ -25,7 +25,7 @@ try{
  await page.locator('[data-qv="c-chain"]').click();await page.locator('[data-qc="1"]').click();await page.locator('[data-qs="2"]').click();await page.locator('#qv-add').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cart'))['c-chain~1~2']),1);await page.locator('#qv-x').click();await page.locator('#qv').waitFor({state:'hidden'});checks++;
  await page.locator('#cartBtn').click();await page.locator('#discInput').fill('SAVE5');await page.locator('#discApply').click();await page.locator('#ckBtn').click();
  await page.locator('#coName').fill('Test');await page.locator('#coPhone').fill('01000000000');await page.locator('#coAddr').fill('Test only');
- const before=await page.evaluate(()=>localStorage.getItem('cart'));await page.locator('#coSubmit').click();assert.equal(await page.evaluate(()=>localStorage.getItem('cart')),before);assert.match(await page.evaluate(()=>window.__draft),/^https:\/\/wa.me\//);checks++;
+ const before=await page.evaluate(()=>localStorage.getItem('cart'));await page.locator('#coSubmit').click();await page.locator('#coYes').click();assert.equal(await page.evaluate(()=>localStorage.getItem('cart')),before);assert.match(await page.evaluate(()=>window.__draft),/^https:\/\/wa.me\//);checks++;
  // product page: opens from card, variants, add to cart, back, legacy link, language
  await page.locator('.nm').first().click();await page.locator('#pv .pv-t').waitFor();assert.equal(await page.evaluate(()=>location.hash),'#product/w-classic');assert.equal(await page.locator('main').isHidden(),true);checks++;
  await page.locator('[data-ps="2"]').click();await page.locator('[data-pc="1"]').click();await page.locator('[data-pq="1"]').click();await page.locator('#pvAdd').click();
@@ -57,7 +57,7 @@ try{
  await page.locator('#cmpGo').click();assert.equal(await page.locator('#cmpBody .cmp-tb tbody tr').count(),7);assert.equal(await page.locator('[data-cadd]').count(),2);await page.keyboard.press('Escape');assert.equal(await page.locator('#cmpM').isHidden(),true);checks++;
  await page.evaluate(()=>{localStorage.clear()});await page.goto(url);await page.locator('.card').first().waitFor();
  await page.locator('[data-add]').first().click({force:true});await page.locator('#cartBtn').click();await page.locator('#ckBtn').click();
- await page.locator('#coName').fill('Test Name');await page.locator('#coPhone').fill('01000000000');await page.locator('#coAddr').fill('Street 1');await page.locator('#coSubmit').click();
+ await page.locator('#coName').fill('Test Name');await page.locator('#coPhone').fill('01000000000');await page.locator('#coAddr').fill('Street 1');await page.locator('#coSubmit').click();await page.locator('#coYes').click();
  assert.match(await page.evaluate(()=>window.__draft||''),/wa\.me\/201282083162/);
  await page.reload();await page.locator('.card').first().waitFor();await page.evaluate(()=>localStorage.setItem('cart','{}'));await page.reload();await page.locator('.card').first().waitFor();
  await page.locator('#cartBtn').click();assert.equal(await page.locator('[data-reorder]').count(),1);await page.locator('[data-reorder]').click();assert.equal(await page.locator('#cnt').innerText(),'1');await page.locator('#dx').click();
