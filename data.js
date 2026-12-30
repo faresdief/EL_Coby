@@ -19,7 +19,7 @@ xsT:['أضف لمسة أخيرة','Add a finishing touch'],xsAdd:['إضافة','
 ship:['شحن مجاني للطلبات فوق {x}','Free delivery on orders over {x}'],
 home:['الرئيسية','Home'],shop:['المتجر','Shop'],about:['عن البراند','About'],contact:['تواصل معنا','Contact'],
 sr:['ابحث عن ساعة، نظارة، سلسلة…','Search watches, sunglasses, chains…'],
-h1:['إكسسوارات تعبّر عنك','Accessories that speak for you'],sub:['خصم 30% على مجموعة الصيف','30% off the summer collection'],cta:['تسوّق الآن','Shop Now'],
+h1:['ساعات ونظارات وسلاسل بتوصلك لحد بابك','Watches, sunglasses and chains, delivered to your door'],sub:['شحن لكل المحافظات، والدفع عند الاستلام أو InstaPay','Shipping to every governorate. Cash on delivery or InstaPay'],cta:['تسوّق الآن','Shop Now'],
 v1:['شحن سريع لجميع المحافظات','Fast shipping to every governorate'],v1d:['لحد باب بيتك','Right to your door'],
 v2:['الدفع عند الاستلام أو InstaPay','Cash on delivery or InstaPay'],v2d:['اختار الأنسب ليك','Pay the way you prefer'],
 v3:['معاينة المنتج قبل الاستلام','Inspect before you receive'],v3d:['اطمّن على طلبك','Order with confidence'],
