@@ -346,3 +346,201 @@ render();
 hashOpen();wishOpen();
 
 export {SET_TIERS,api,P,byId,fmt,addToCart,openM,WA,FREE,CODES,OFFER_MIN,DISCCODE,discAmt,codeShip,lock,unlock,LOCK,goToSection};
+
+/* ===== motion upgrades — existing elements only (2026-12-31) ===== */
+(() => {
+  if (window.__ecMotion) return;
+  window.__ecMotion = true;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 1. theme toggle: stretch under the press, spring back ---------- */
+  (() => {
+    const btn = $('#theme');
+    if (!btn || RM) return;
+    let s = 0, v = 0, target = 0, raf = 0, last = 0;
+    const K = 340, C = 15, SX = 0.14, SY = 0.1;
+    const apply = () => { btn.style.transform = 'scale(' + (1 + SX * s).toFixed(4) + ',' + (1 - SY * s).toFixed(4) + ')' };
+    function step(now) {
+      if (!last) last = now;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+      for (let i = 0; i < n; i++) { v += (-K * (s - target) - C * v) * h; s += v * h }
+      if (Math.abs(s - target) < 0.0005 && Math.abs(v) < 0.01) { s = target; v = 0; apply(); raf = 0; last = 0; return }
+      apply(); raf = requestAnimationFrame(step);
+    }
+    const go = to => { target = to; if (!raf) { last = 0; raf = requestAnimationFrame(step) } };
+    btn.addEventListener('pointerdown', () => go(1));
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(e => btn.addEventListener(e, () => go(0)));
+  })();
+
+  /* ---------- 2. destructive: press and hold the cart trash to confirm ---------- */
+  (() => {
+    const HOLD = 620;
+    let b = null, start = 0, raf = 0, armed = false, done = false;
+    const set = (el, v) => el && el.style.setProperty('--hold', v.toFixed(3));
+    function tick(t) {
+      if (!b) return;
+      const p = Math.min(1, (t - start) / HOLD);
+      set(b, p);
+      if (p >= 1) { done = true; b.classList.add('armed'); end(); return }
+      raf = requestAnimationFrame(tick);
+    }
+    function end() {
+      const el = b; cancelAnimationFrame(raf); b = null;
+      if (!el) return;
+      if (done) { armed = true; el.click(); armed = false }
+      el.classList.remove('holding', 'armed'); set(el, 0); done = false;
+    }
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest && e.target.closest('.ci-rm');
+      if (!el || (e.button !== undefined && e.button !== 0)) return;
+      b = el; start = performance.now(); done = false;
+      el.classList.add('holding'); set(el, 0);
+      raf = requestAnimationFrame(tick);
+    }, true);
+    document.addEventListener('pointerup', () => { if (b && !done) end() }, true);
+    document.addEventListener('pointercancel', () => { if (b && !done) end() }, true);
+    document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest('.ci-rm');
+      if (!el || armed || e.detail === 0) return;
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+  })();
+
+  /* ---------- 3. primary buttons lean toward the cursor ---------- */
+  (() => {
+    if (RM || matchMedia('(pointer:coarse)').matches) return;
+    const SEL = '.btn.gold,.card .add';
+    let el = null, raf = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    const MAX = 5;
+    function loop() {
+      mx += (tx - mx) * 0.18; my += (ty - my) * 0.18;
+      if (el) el.style.translate = mx.toFixed(2) + 'px ' + my.toFixed(2) + 'px';
+      if (Math.abs(tx - mx) > 0.08 || Math.abs(ty - my) > 0.08 || tx || ty) raf = requestAnimationFrame(loop);
+      else { raf = 0; if (el) { el.style.translate = ''; el = null } }
+    }
+    document.addEventListener('pointermove', e => {
+      const next = e.target.closest ? e.target.closest(SEL) : null;
+      if (next !== el) { if (el) el.style.translate = ''; el = next; mx = my = tx = ty = 0 }
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2))) * MAX;
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2))) * MAX;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { if (el) el.style.translate = ''; el = null; tx = ty = 0 }, true);
+  })();
+
+  /* ---------- 4. tab bar: the active pill travels and stretches ---------- */
+  (() => {
+    const box = $('#tabs');
+    if (!box) return;
+    function place() {
+      const on = box.querySelector('.tab.on');
+      if (!on) return;
+      box.style.setProperty('--tx', on.offsetLeft + 'px');
+      box.style.setProperty('--ty', on.offsetTop + 'px');
+      box.style.setProperty('--tw', on.offsetWidth + 'px');
+      box.style.setProperty('--th', on.offsetHeight + 'px');
+      box.classList.add('has-pill');
+    }
+    place();
+    addEventListener('load', place);
+    addEventListener('resize', place);
+    box.addEventListener('click', e => { if (e.target.closest('.tab')) requestAnimationFrame(place) }, true);
+    /* the tab row is re-rendered on every filter change and language switch */
+    new MutationObserver(() => requestAnimationFrame(place)).observe(box, { childList: true });
+  })();
+
+  /* ---------- 8. the search field grows out of its icon ---------- */
+  (() => {
+    const wrap = $('.search'), input = $('#q'), icon = wrap && wrap.querySelector('svg');
+    if (!wrap || !input || !icon || RM) return;
+    icon.addEventListener('click', () => {
+      const a = icon.getBoundingClientRect(), b = input.getBoundingClientRect();
+      if (!b.width || !a.width) return;
+      const dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+      const dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+      const sx = Math.max(0.08, a.width / b.width), sy = Math.max(0.3, a.height / b.height);
+      input.animate([
+        { transformOrigin: '50% 50%', transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')', opacity: 0.2 },
+        { transformOrigin: '50% 50%', transform: 'translate(0,0) scale(1.02,1.02)', opacity: 1, offset: 0.72 },
+        { transformOrigin: '50% 50%', transform: 'none', opacity: 1 }
+      ], { duration: 540, easing: 'cubic-bezier(.18,.9,.22,1.04)' });
+    });
+  })();
+
+  /* ---------- 9. numbers tilt while the page scrolls fast ---------- */
+  (() => {
+    if (RM) return;
+    const SEL = '.price b,.tr.tot span:last-child';
+    let lastY = scrollY, lastT = performance.now(), vel = 0, raf = 0, els = [], watch = 0;
+    function loop() {
+      vel *= 0.88;
+      let deg = Math.max(-9, Math.min(9, vel * 1.6));
+      if (Math.abs(deg) < 0.05) deg = 0;
+      els.forEach(el => { el.style.rotate = deg ? deg.toFixed(2) + 'deg' : '' });
+      if (deg !== 0 || Math.abs(vel) > 0.02) raf = requestAnimationFrame(loop);
+      else { raf = 0; els.forEach(el => { el.style.rotate = '' }) }
+    }
+    addEventListener('scroll', () => {
+      const y = scrollY, t = performance.now(), dt = Math.max(8, t - lastT);
+      vel = (y - lastY) / dt * 16; lastY = y; lastT = t;
+      if (!raf) {
+        els = $$(SEL);
+        if (!els.length) return;
+        raf = requestAnimationFrame(loop);
+      }
+      clearTimeout(watch);
+      watch = setTimeout(() => { vel = 0; els.forEach(el => { el.style.rotate = '' }) }, 620);
+    }, { passive: true });
+  })();
+
+  /* ---------- 10. wishlist heart fills and wobbles ---------- */
+  (() => {
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.fav');
+      if (!b || RM) return;
+      const id = b.dataset.f;
+      requestAnimationFrame(() => {
+        let t = id ? $('.fav[data-f="' + id + '"]') : b;
+        if (!t || !t.isConnected) t = b;
+        if (!t) return;
+        t.classList.remove('ec-pop'); void t.offsetWidth; t.classList.add('ec-pop');
+      });
+    }, true);
+    document.addEventListener('animationend', e => {
+      const b = e.target.closest && e.target.closest('.fav');
+      if (b) b.classList.remove('ec-pop');
+    }, true);
+  })();
+})();
+
+/* ===== 7. quick view opens out of the button that was clicked ===== */
+(() => {
+  if (window.__ecOpenOut) return;
+  window.__ecOpenOut = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = document.getElementById('qv-card');
+  if (!card) return;
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.qv[data-qv]');
+    if (!t) return;
+    const a = t.getBoundingClientRect();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (document.getElementById('qv').hidden) return;
+      const b = card.getBoundingClientRect();
+      if (!b.width) return;
+      const dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+      const dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+      const sc = Math.max(0.1, Math.min(0.6, a.width / b.width));
+      card.animate([
+        { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')', opacity: 0.25 },
+        { transform: 'translate(0,0) scale(1.012)', opacity: 1, offset: 0.72 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 470, easing: 'cubic-bezier(.18,.9,.22,1.04)' });
+    }));
+  }, true);
+})();
