@@ -355,53 +355,29 @@ export {SET_TIERS,api,P,byId,fmt,addToCart,openM,WA,FREE,CODES,OFFER_MIN,DISCCOD
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  /* ---------- 1. theme toggle: a squash balloon ---------- */
+  /* ---------- 1. theme switch: knob slides with a squash, pill squeezes ---------- */
   (() => {
-    const btn = $('#theme');
-    if (!btn || RM) return;
-    let d = 0, v = 0, target = 0, raf = 0, last = 0, pressing = false;
-    const K = 320;
-    const clamp = x => Math.max(-1.05, Math.min(1.3, x));
-    function paint() {
-      const e = clamp(d);
-      /* squeezed: shorter on the press axis, wider across it.
-         released: inflates back past the resting size, then settles. */
-      const sx = 1 + (e > 0 ? 0.16 * e : -0.10 * e);
-      const sy = 1 + (e > 0 ? -0.22 * e : -0.12 * e);
-      btn.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-    }
-    function step(now) {
-      if (!last) last = now;
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const C = pressing ? 19 : 10.5;   /* firm squeeze on the way in, soft bounce on the way out */
-      const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
-      for (let i = 0; i < n; i++) { v += (-K * (d - target) - C * v) * h; d += v * h }
-      if (Math.abs(d - target) < 0.008 && Math.abs(v) < 0.06) {
-        d = target; v = 0;
-        if (target === 0) btn.style.transform = '';   /* at rest: exactly as before */
-        else paint();
-        raf = 0; last = 0; return;
+    const btn = document.getElementById('theme');
+    if (!btn) return;
+    const knob = btn.querySelector('.theme-sw-knob');
+    let stop = 0;
+    function sync(animate) {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const was = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', dark ? 'true' : 'false');
+      if (animate && knob && !RM && was !== dark) {
+        knob.classList.remove('travelling');
+        void knob.offsetWidth;
+        knob.classList.add('travelling');
+        clearTimeout(stop);
+        stop = setTimeout(() => knob.classList.remove('travelling'), 540);
       }
-      paint(); raf = requestAnimationFrame(step);
     }
-    let stopT = 0;
-    const go = to => {
-      target = to;
-      clearTimeout(stopT);
-      if (to === 0) {
-        /* always land exactly on the resting size, even if the spring is still ringing */
-        stopT = setTimeout(() => { d = 0; v = 0; btn.style.transform = ''; cancelAnimationFrame(raf); raf = 0; last = 0 }, 900);
-      }
-      if (!raf) { last = 0; raf = requestAnimationFrame(step) }
-    };
-    const release = () => { pressing = false; go(0) };
-    btn.addEventListener('pointerdown', e => {
-      pressing = true; d = Math.max(d, 0.2); v = 0; paint(); go(1);
-      /* keep the press ours even if the pointer drifts off the button or the page shifts */
-      try { btn.setPointerCapture(e.pointerId) } catch (err) {}
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(e => btn.addEventListener(e, release));
-    btn.addEventListener('blur', release);
+    sync(false);
+    const prev = btn.onclick;
+    btn.onclick = function (e) { if (prev) prev.call(this, e); sync(true) };
+    new MutationObserver(() => sync(true))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* ---------- 2. destructive: press and hold the cart trash to confirm ---------- */
