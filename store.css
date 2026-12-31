@@ -375,3 +375,42 @@ html[dir=rtl] .pv-nav.prev svg{transform:rotate(-90deg)}html[dir=rtl] .pv-nav.ne
 .wa-fab svg{width:22px;height:22px}
 @media(max-width:640px){.wa-fab{padding:0;width:52px;height:52px;justify-content:center;bottom:14px;inset-inline-end:12px}.wa-fab span{display:none}.cmp-tray{inset-inline:12px auto;margin-inline:0;width:calc(100vw - 88px)}}
 @media(max-width:860px){body:has(#pv:not([hidden])) .wa-fab{bottom:84px}}
+
+/* ===== motion upgrades — existing elements only (2026-12-31) ===== */
+
+/* 1 — the theme toggle stretches under the press and springs back */
+#theme{will-change:transform}
+
+/* 2 — the cart remove button becomes press-and-hold */
+.ci-rm{position:relative;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:50%}
+.ci-rm::before{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:50%;background:currentColor;
+  opacity:.28;transform:scaleX(var(--hold,0));transform-origin:100% 50%;transition:transform .05s linear,opacity .18s ease}
+.ci-rm.holding{color:#d8453a}
+.ci-rm.armed::before{opacity:.55}
+
+/* 4 — the active tab is a pill that travels between tabs and stretches on the way */
+#tabs{position:relative}
+#tabs .tab{position:relative;z-index:1;background:transparent}
+#tabs .tab.on{background:transparent;color:var(--bg);border-color:transparent}
+#tabs::before{content:"";position:absolute;top:var(--ty,0);left:0;height:var(--th,0);width:var(--tw,0);z-index:0;
+  pointer-events:none;border-radius:99px;background:var(--fg);opacity:0;transform:translateX(var(--tx,0));
+  transition:transform .46s cubic-bezier(.2,.92,.24,1),width .46s cubic-bezier(.3,1.55,.44,1),
+             top .3s ease,height .3s ease,opacity .2s ease}
+#tabs.has-pill::before{opacity:1}
+
+/* 10 — the wishlist heart fills and wobbles */
+@keyframes ecHeart{
+  0%{transform:scale(1)}
+  22%{transform:scale(.76)}
+  46%{transform:scale(1.24) rotate(-8deg)}
+  64%{transform:scale(.93) rotate(5deg)}
+  80%{transform:scale(1.09) rotate(-2deg)}
+  92%{transform:scale(.98)}
+  100%{transform:scale(1)}
+}
+.fav.ec-pop svg{animation:ecHeart .62s cubic-bezier(.22,.68,.32,1) both;transform-origin:50% 50%}
+
+@media (prefers-reduced-motion: reduce){
+  .fav.ec-pop svg{animation:none}
+  .ci-rm::before,#tabs::before{transition:none}
+}
