@@ -355,24 +355,48 @@ export {SET_TIERS,api,P,byId,fmt,addToCart,openM,WA,FREE,CODES,OFFER_MIN,DISCCOD
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  /* ---------- 1. theme toggle: stretch under the press, spring back ---------- */
+  /* ---------- 1. theme toggle: a squash balloon ---------- */
   (() => {
     const btn = $('#theme');
     if (!btn || RM) return;
-    let s = 0, v = 0, target = 0, raf = 0, last = 0;
-    const K = 340, C = 15, SX = 0.14, SY = 0.1;
-    const apply = () => { btn.style.transform = 'scale(' + (1 + SX * s).toFixed(4) + ',' + (1 - SY * s).toFixed(4) + ')' };
+    let d = 0, v = 0, target = 0, raf = 0, last = 0, pressing = false;
+    const K = 320;
+    const clamp = x => Math.max(-1.05, Math.min(1.3, x));
+    function paint() {
+      const e = clamp(d);
+      /* squeezed: shorter on the press axis, wider across it.
+         released: inflates back past the resting size, then settles. */
+      const sx = 1 + (e > 0 ? 0.16 * e : -0.10 * e);
+      const sy = 1 + (e > 0 ? -0.22 * e : -0.12 * e);
+      btn.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    }
     function step(now) {
       if (!last) last = now;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const C = pressing ? 19 : 10.5;   /* firm squeeze on the way in, soft bounce on the way out */
       const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
-      for (let i = 0; i < n; i++) { v += (-K * (s - target) - C * v) * h; s += v * h }
-      if (Math.abs(s - target) < 0.0005 && Math.abs(v) < 0.01) { s = target; v = 0; apply(); raf = 0; last = 0; return }
-      apply(); raf = requestAnimationFrame(step);
+      for (let i = 0; i < n; i++) { v += (-K * (d - target) - C * v) * h; d += v * h }
+      if (Math.abs(d - target) < 0.008 && Math.abs(v) < 0.06) {
+        d = target; v = 0;
+        if (target === 0) btn.style.transform = '';   /* at rest: exactly as before */
+        else paint();
+        raf = 0; last = 0; return;
+      }
+      paint(); raf = requestAnimationFrame(step);
     }
-    const go = to => { target = to; if (!raf) { last = 0; raf = requestAnimationFrame(step) } };
-    btn.addEventListener('pointerdown', () => go(1));
-    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(e => btn.addEventListener(e, () => go(0)));
+    let stopT = 0;
+    const go = to => {
+      target = to;
+      clearTimeout(stopT);
+      if (to === 0) {
+        /* always land exactly on the resting size, even if the spring is still ringing */
+        stopT = setTimeout(() => { d = 0; v = 0; btn.style.transform = ''; cancelAnimationFrame(raf); raf = 0; last = 0 }, 900);
+      }
+      if (!raf) { last = 0; raf = requestAnimationFrame(step) }
+    };
+    btn.addEventListener('pointerdown', () => { pressing = true; d = Math.max(d, 0.2); v = 0; paint(); go(1) });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => btn.addEventListener(e, () => { pressing = false; go(0) }));
+    btn.addEventListener('blur', () => { pressing = false; go(0) });
   })();
 
   /* ---------- 2. destructive: press and hold the cart trash to confirm ---------- */
