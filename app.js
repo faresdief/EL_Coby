@@ -394,9 +394,14 @@ export {SET_TIERS,api,P,byId,fmt,addToCart,openM,WA,FREE,CODES,OFFER_MIN,DISCCOD
       }
       if (!raf) { last = 0; raf = requestAnimationFrame(step) }
     };
-    btn.addEventListener('pointerdown', () => { pressing = true; d = Math.max(d, 0.2); v = 0; paint(); go(1) });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => btn.addEventListener(e, () => { pressing = false; go(0) }));
-    btn.addEventListener('blur', () => { pressing = false; go(0) });
+    const release = () => { pressing = false; go(0) };
+    btn.addEventListener('pointerdown', e => {
+      pressing = true; d = Math.max(d, 0.2); v = 0; paint(); go(1);
+      /* keep the press ours even if the pointer drifts off the button or the page shifts */
+      try { btn.setPointerCapture(e.pointerId) } catch (err) {}
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(e => btn.addEventListener(e, release));
+    btn.addEventListener('blur', release);
   })();
 
   /* ---------- 2. destructive: press and hold the cart trash to confirm ---------- */
