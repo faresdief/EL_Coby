@@ -442,3 +442,13 @@ html[dir=rtl] .pv-nav.prev svg{transform:rotate(-90deg)}html[dir=rtl] .pv-nav.ne
   .theme-sw-knob.travelling{animation:none}
   #theme:active .theme-sw-track{transform:none}
 }
+
+/* ===== motion (from the reel) ===== */
+@keyframes xCurtainUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes xCurtainDown{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+#curtain{position:fixed;inset:0;z-index:9999;background:#1c1b18;transform:translateY(100%);pointer-events:none}
+#curtain.run{animation:xCurtainUp .28s cubic-bezier(.4,0,.2,1) forwards}
+#curtain.out{animation:xCurtainDown .3s cubic-bezier(.4,0,.2,1) forwards}
+button:active,.btn:active{transform:scale(.96)}
+.btn,button{transition:transform .25s cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:reduce){#curtain{display:none}button,.btn{transition:none}}

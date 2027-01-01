@@ -209,5 +209,20 @@
 <script type="module" src="main.js"></script>
 
 
+<script>
+(function(){
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var c=document.createElement('div'); c.id='curtain'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+  function curtain(cb){ if(rm){cb();return;} c.classList.remove('out'); c.classList.add('run');
+    setTimeout(function(){ cb(); c.classList.remove('run'); c.classList.add('out'); setTimeout(function(){c.classList.remove('out')},320); },290); }
+  var busy=false;
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('#cartBtn') : null;
+    if(!t || busy || rm) return;
+    e.preventDefault(); e.stopPropagation();
+    curtain(function(){ busy=true; t.dispatchEvent(new MouseEvent('click',{bubbles:true})); busy=false; });
+  }, true);
+})();
+</script>
 </body>
 </html>
